@@ -17,9 +17,8 @@ The goal of this repository is not to list payloads without context. It document
 
 ## Start here
 
-- **[Selected technical write-up](writeups/terraria-pwnbox.md)** — detailed analysis of the most instructive levels.
-- **[Nested-archive extraction helper](scripts/extract_nested_archives.py)** — a small local utility used for the archive-chain puzzle.
-- **[Persian upload and quality checklist](GITHUB_UPLOAD_GUIDE_FA.md)** — how to publish this repository and what to verify before making it public.
+- **[Selected technical write-up](terraria-pwnbox.md)** — detailed analysis of the most instructive levels.
+- **[Nested-archive extraction helper](extract_nested_archives.py)** — a small local utility used for the archive-chain puzzle.
 
 ## Tooling
 

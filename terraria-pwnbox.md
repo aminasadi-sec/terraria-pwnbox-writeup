@@ -22,7 +22,7 @@ The download button returned a ZIP archive that contained another ZIP archive. R
 
 ### Approach
 
-I downloaded the supplied archive and extracted one non-directory member per layer until the current file was no longer a ZIP archive. The helper in [`scripts/extract_nested_archives.py`](..extract_nested_archives.py) does this locally, reports the layer count, and rejects unexpected archive layouts rather than blindly extracting arbitrary archive paths.
+I downloaded the supplied archive and extracted one non-directory member per layer until the current file was no longer a ZIP archive. The helper in [`scripts/extract_nested_archives.py`](extract_nested_archives.py) does this locally, reports the layer count, and rejects unexpected archive layouts rather than blindly extracting arbitrary archive paths.
 
 ```bash
 python3 scripts/extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work

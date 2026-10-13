@@ -6,7 +6,6 @@ Usage:
 
 The script reads one non-directory member per archive and writes the member's
 basename into the output directory. It does not extract arbitrary archive paths.
-Use only with archives you are authorized to analyze.
 """
 
 from __future__ import annotations

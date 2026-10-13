@@ -1,0 +1,11 @@
+# Local captures and temporary files
+*.burp
+*.har
+*.pcap
+*.session
+*.log
+work/
+recovered-repo/
+__pycache__/
+*.py[cod]
+.DS_Store

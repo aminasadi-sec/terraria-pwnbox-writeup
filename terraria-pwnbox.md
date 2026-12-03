@@ -1,18 +1,53 @@
-# Terraria PwnBox: Selected Web-Security CTF Walkthrough
+# Terraria PwnBox — Web Security Case Studies
 
-**Platform:** [Terraria PwnBox](https://terraria.pwnbox-lab.com/)  
-**Format:** 31 sequential web challenges  
-**Focus:** The levels that taught the most about trust boundaries, HTTP behavior, server-side parsing, and authorization.
+**Author:** Mohammad Amin Asadi · **Environment:** [Terraria PwnBox](https://terraria.pwnbox-lab.com/) · **Format:** Educational web CTF
 
-> **Spoilers:** This file describes solution paths for selected levels. Run tests only against the intended CTF instance and only while the platform's rules permit it. The examples are challenge-specific; they are not a checklist for unauthorized testing.
+## Executive summary
 
-## Method
+This write-up examines 17 selected levels from a 31-level web security challenge. The central theme is a failure to preserve trust boundaries: input changes meaning as it moves from HTTP into a parser, database, identity token, router, or downstream service. The objective is to explain the behavior and its security consequences, not to collect flags.
 
-I treated each level as a small black-box assessment. I started with the visible hint, then compared the browser-rendered page with the HTML source, request headers, response headers, cookies, redirects, and request body. When a result was ambiguous, I changed one input at a time and looked for a response that explained the behavior. I kept the request that produced the result so I could explain the evidence rather than just record the final path.
+The strongest examples are the webhook validation discrepancy (L25), the token issuance flaw (L30), and the gateway-to-service parsing chain (L31). These illustrate why validating data at one layer is insufficient if another layer interprets it differently.
 
-A useful distinction throughout this challenge was **the difference between what a client sends and what the server actually trusts**: form values can become arrays, JSON values can be booleans rather than strings, headers can influence routing, and data returned by one service can cross into another service with different parsing rules.
+> **Scope and evidence.** This is a retrospective educational lab write-up, not a production assessment, an assertion of leaderboard rank, or a verified vulnerability disclosure. Results are drawn from the existing challenge notes; the editorial revision did not replay requests against the live lab. HTTP excerpts and source fragments are illustrative unless identified as recorded evidence. Original raw captures are not attached here. Some challenge-specific output and identifiers are redacted. No CVSS scores are assigned to lab outcomes.
 
----
+## Case index
+
+| Level | Security subject | Recorded outcome | Evidence boundary |
+| :-- | :-- | :-- | :-- |
+| 11 | Local archive processing | Automated traversal of nested ZIP layers | Offline utility |
+| 13 | Sensitive file exposure | Data recovered from downloadable SQLite file | Notes; no database attached |
+| 14 | Client-side integrity | Modified state accepted | Cookie example and recorded outcome |
+| 15 | Exposed Git history | Historical debug information recovered | Notes; no repository dump |
+| 16 | SQL injection | Progression after crafted form input | Redirect described; SQL implementation inferred |
+| 18 | NoSQL operator injection | Progression after structured input | Redirect described; query implementation inferred |
+| 20 | Type confusion / error disclosure | Stack trace disclosed application information | Exception described |
+| 21 | SSRF | Internal service response returned | Recorded response excerpt |
+| 22 | XXE | Local resource reflected | Exact successful body not retained in text |
+| 23 | Mass assignment | Client-provided role accepted | Redirect described |
+| 24 | Insecure deserialization | Object state influenced rendered output | Source excerpt and recorded outcome |
+| 25 | SSRF / TOCTOU | Webhook destination validation mismatch | Narrative; timing capture unavailable |
+| 26 | Routing trust | Route override accepted | Exact header unresolved in original notes |
+| 27 | GraphQL information disclosure | Field suggestions revealed schema details | Example queries; no raw response attached |
+| 28 | Input type confusion | Boolean OTP accepted | Success response described |
+| 30 | Unsafe token issuance | Application-issued token with altered claims | Exact decoded token not attached |
+| 31 | Parsing differential / authorization | Privileged lab record returned | Narrative and request excerpt; internal implementation inferred |
+
+## Methodology
+
+The original approach was predominantly black-box, with limited source-assisted analysis where the challenge exposed source code. Observations were organized around HTTP messages, parser behavior, input types, application state and the difference between expected and observed results.
+
+The following model is used throughout the analysis:
+
+```mermaid
+flowchart LR
+    A[Untrusted input] --> B[HTTP boundary]
+    B --> C[Parsing and normalization]
+    C --> D[Validation and authorization]
+    D --> E[Application or downstream service]
+    E --> F[Observable response]
+```
+
+A security control must apply to the representation actually used by the protected operation. The case studies distinguish **observed behavior**, **inferred root cause**, **demonstrated lab impact**, and **remediation**. Absence of a raw capture is treated as an evidence limitation, not an invitation to reconstruct a successful response.
 
 ## Level 11 — Automating a chain of nested ZIP archives
 
@@ -22,10 +57,10 @@ The download button returned a ZIP archive that contained another ZIP archive. R
 
 ### Approach
 
-I downloaded the supplied archive and extracted one non-directory member per layer until the current file was no longer a ZIP archive. The helper in [`scripts/extract_nested_archives.py`](extract_nested_archives.py) does this locally, reports the layer count, and rejects unexpected archive layouts rather than blindly extracting arbitrary archive paths.
+I downloaded the supplied archive and extracted one non-directory member per layer until the current file was no longer a ZIP archive. The helper in [`extract_nested_archives.py`](extract_nested_archives.py) does this locally, reports the layer count, and rejects unexpected archive layouts rather than blindly extracting arbitrary archive paths.
 
 ```bash
-python3 scripts/extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work
+python3 extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work
 ```
 
 ### Why this is useful
@@ -104,7 +139,7 @@ Do not store authorization decisions in client-controlled cookies protected only
 
 The clue about old history led me to test whether the application's `.git` metadata was publicly reachable. In the challenge, the repository could be reconstructed and inspected locally.
 
-### Reproduction
+### Recorded approach
 
 ```bash
 git-dumper 'https://terraria.pwnbox-lab.com/IxiEeIyrvb/.git/' recovered-repo
@@ -248,7 +283,7 @@ Prefer an allowlist of known destinations over arbitrary URLs. Parse and canonic
 
 The page asked whether I could read `/next.txt`. A normal form submission did not expose the intended behavior. The clue, combined with the XML-related backend response observed during testing, suggested that the endpoint parsed XML when the request's `Content-Type` and body were changed.
 
-### Exploit concept
+### Mechanism and evidence limitation
 
 The relevant weakness was XML External Entity (XXE): if an XML parser accepts a `DOCTYPE` with an external entity and resolves it against a local resource, attacker-controlled XML can cause the server to read a resource and reflect its contents into the response.
 
@@ -323,7 +358,7 @@ class LevelUp {
 }
 ```
 
-### Exploit reasoning
+### Object lifecycle and trust boundary
 
 The application expected a `LevelUp` instance but accepted a serialized object from the requester. PHP's `unserialize()` reconstructs the object's state without invoking the normal constructor. Private-property names in the serialized representation are mangled as `\0ClassName\0property`; the property-name lengths count the embedded NUL bytes.
 
@@ -379,6 +414,8 @@ Validate the resolved IP address at connection time, including both A and AAAA r
 ---
 
 ## Level 26 — Trusting client-controlled URL rewrite headers
+
+> Evidence status: provisional. The notes disagree about the exact accepted header; the recorded outcome needs a fresh capture before this can be presented as a verified reproduction.
 
 ### Observation
 
@@ -500,7 +537,7 @@ Content-Type: application/json
 
 The response disclosed information from a separate `users-svc` service. Changing `id` to `admin` did not work, but error messages revealed differences in how the downstream service interpreted `op`, `id`, and `_userKey`.
 
-### Step 1 — Explore operation parsing
+### Observation 1 — Operation parsing
 
 A request with a duplicate `op` key and a numeric identifier returned the admin record in this challenge:
 
@@ -510,20 +547,20 @@ A request with a duplicate `op` key and a numeric identifier returned the admin 
 
 The order and type of fields mattered. Duplicate JSON object member names are not a safe way to represent unambiguous data: parsers and downstream components may disagree about whether the first or last value wins.
 
-### Step 2 — Follow the authorization error
+### Observation 2 — Authorization error
 
 Requesting the administrative username directly resulted in a `user key does not match` error. Adding a fragment-like `#` to the identifier changed the error to `_userKey cannot be blank`, indicating that the backend was deriving additional parameters from the identifier string.
 
-### Step 3 — Observe parameter pollution and error leakage
+### Observation 3 — Parameter interpretation and error leakage
 
 A challenge-specific identifier value caused the downstream service to report that `_userKey` was an array containing the supplied value and an internal value. The error response also disclosed the expected `_userKey` comparison value. Using that value in the challenge's parsing context produced the privileged `teradmin` record and the final route.
 
-The supplied notes show the successful identifier form as:
+The supplied notes show the following identifier structure (the lab key is redacted; this is not a copy-ready request):
 
 ```json
 {
   "op": "getUser",
-  "id": "teradmin&_userKey=10eac5bac79f4280a19ecd08d1146520147d947a5609008808ab28c1dbc664a3#"
+  "id": "teradmin&_userKey=[REDACTED_LAB_KEY]#"
 }
 ```
 
@@ -549,7 +586,31 @@ The most valuable part of this challenge was not the number of payloads. It was 
 4. **Errors are evidence, but should not be a production interface.** A useful tester records what an error proves and avoids claiming more than the evidence supports.
 5. **Automation should be scoped.** I used local automation for repetitive archive extraction; network checks should remain within the lab rules and be limited to the minimum needed to establish a hypothesis.
 
+## Review priorities and regression criteria
+
+| Control | Expected secure behavior |
+| :-- | :-- |
+| Authentication and authorization | Untrusted role, state and object identifiers cannot override server-side decisions. |
+| Input validation | Unexpected structured values and ambiguous representations are rejected consistently. |
+| Outbound requests | The destination policy is enforced at the actual connection boundary. |
+| Service integration | Gateway and downstream service agree on one canonical representation; authorization remains local to the data owner. |
+| Error handling | Client responses omit internal details while retaining useful diagnostic context in protected logs. |
+| Deployment | Internal data, repository metadata and debug artifacts remain outside public assets. |
+
+These are proposed regression criteria, not tests claimed to have been executed.
+
+## Editorial comparison and provenance
+
+Public write-ups were reviewed during the editorial revision to compare navigation, coverage, and evidence presentation. They are independent resources, not evidence of the author's own solves. The case studies remain limited to levels present in the original notes.
+
+- [JalalZadeh — Terraria Challenge solutions log](https://gist.github.com/jalallinux/10a7ee2864a441633f888b96b32acb20)
+- [DehatiSec — Terraria CTF Challenge Write-up](https://medium.com/@elyas786dehaty/terraria-ctf-challenge-write-up-dd9c112fc6d9)
+
+The comparison highlighted the value of per-level navigation and retained response screenshots. This revision adds a structured index and explicit evidence limitations; it does not import missing solves or third-party screenshots.
+
 ## References
+
+- [OWASP WSTG — Reporting](https://wstg.owasp.org/stable/5-Reporting/README/)
 
 - [GitHub Docs — About README files](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)
 - [OWASP — SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)

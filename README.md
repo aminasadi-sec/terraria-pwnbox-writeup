@@ -2,9 +2,9 @@
 
 **Mohammad Amin Asadi** · Web & API Security Researcher
 
-A technical portfolio documenting **17 selected levels** of the 31-level [Terraria PwnBox](https://terraria.pwnbox-lab.com/) educational web CTF. The focus is on how trust boundaries fail across HTTP, application parsers, identity controls and backend services.
+A technical portfolio covering **all 31 levels** through **17 case studies from existing notes** and **14 attributed reference entries** from public write-ups of the [Terraria PwnBox](https://terraria.pwnbox-lab.com/) educational web CTF. The focus is on how trust boundaries fail across HTTP, application parsers, identity controls and backend services.
 
-[**Read the technical write-up →**](terraria-pwnbox.md) · [**View the Python utility →**](extract_nested_archives.py)
+[**Technical case studies**](terraria-pwnbox.md) · [**Complete challenge reference**](challenge-reference.md) · [**Python utility**](extract_nested_archives.py)
 
 ## Highlights
 
@@ -24,7 +24,7 @@ A technical portfolio documenting **17 selected levels** of the 31-level [Terrar
 
 ## How to read the report
 
-The [case index](terraria-pwnbox.md#case-index) summarizes each selected level and its evidence limitations. Individual sections explain the observation, recorded outcome, likely mechanism, impact boundaries and remediation. Proposed regression criteria connect the lab lessons to secure engineering practices.
+Start with the [full coverage map](challenge-reference.md#full-coverage-map) for navigation and source discrepancies. The [case index](terraria-pwnbox.md#case-index) summarizes each selected level and its evidence limitations. Individual sections explain the observation, recorded outcome, likely mechanism, impact boundaries and remediation. Proposed regression criteria connect the lab lessons to secure engineering practices.
 
 ## Local utility
 

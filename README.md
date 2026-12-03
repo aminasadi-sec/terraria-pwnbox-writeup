@@ -28,11 +28,19 @@ Start with the [full coverage map](challenge-reference.md#full-coverage-map) for
 
 ## Local utility
 
-The repository includes a small Python 3 helper for traversing a chain of single-member ZIP archives. Run it only on trusted challenge artifacts, in a dedicated empty working directory.
+The repository includes a small Python 3 helper for traversing a chain of single-member ZIP archives. The revised helper preserves the original input, rejects unsafe filenames and special-file entries, refuses to overwrite existing outputs, and enforces configurable per-member, cumulative-byte and layer limits. It is intended for trusted CTF artifacts, not as a general-purpose sandbox for hostile archives.
 
 ```bash
 python3 extract_nested_archives.py ./flag.zip --output-dir ./work
 ```
+
+### Regression tests
+
+```bash
+python3 -m unittest -v
+```
+
+Eight local tests passed during the editorial revision, covering nested extraction, exact layer limits, traversal, multiple members, size limits, symlink entries, existing outputs and input preservation. See [test suite](test_extract_nested_archives.py). The hardening and tests were added during the assisted portfolio revision, not during the original challenge solve.
 
 ## Scope and provenance
 

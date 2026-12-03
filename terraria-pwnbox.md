@@ -4,11 +4,11 @@
 
 ## Executive summary
 
-This write-up examines 17 selected levels from a 31-level web security challenge. For all remaining levels, see the [complete challenge reference](challenge-reference.md), which clearly distinguishes published accounts from the original case notes. The central theme is a failure to preserve trust boundaries: input changes meaning as it moves from HTTP into a parser, database, identity token, router, or downstream service. The objective is to explain the behavior and its security consequences, not to collect flags.
+The portfolio owner confirms completing the full 31-level challenge. This document examines the 17 selected levels for which prior notes were retained in the repository. For all remaining levels, see the [complete challenge reference](challenge-reference.md), which clearly distinguishes published accounts from the original case notes. The central theme is a failure to preserve trust boundaries: input changes meaning as it moves from HTTP into a parser, database, identity token, router, or downstream service. The objective is to explain the behavior and its security consequences, not to collect flags.
 
 The strongest examples are the webhook validation discrepancy (L25), the token issuance flaw (L30), and the gateway-to-service parsing chain (L31). These illustrate why validating data at one layer is insufficient if another layer interprets it differently.
 
-> **Scope and evidence.** This is a retrospective educational lab write-up, not a production assessment, an assertion of leaderboard rank, or a verified vulnerability disclosure. Results are drawn from the existing challenge notes; the editorial revision did not replay requests against the live lab. HTTP excerpts and source fragments are illustrative unless identified as recorded evidence. Original raw captures are not attached here. Some challenge-specific output and identifiers are redacted. No CVSS scores are assigned to lab outcomes.
+> **Scope and evidence.** This is a retrospective educational lab write-up, not a production assessment, an assertion of leaderboard rank, or a verified vulnerability disclosure. Results in this document are drawn from existing challenge notes; the editorial revision did not replay requests against the live lab or independently verify the reported 31-level completion. HTTP excerpts and source fragments are illustrative unless identified as recorded evidence. Original raw captures are not attached here. Some challenge-specific output and identifiers are redacted. No CVSS scores are assigned to lab outcomes.
 
 ## Case index
 

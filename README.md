@@ -2,7 +2,7 @@
 
 **Mohammad Amin Asadi** · Web & API Security Researcher
 
-A technical portfolio covering **all 31 levels** through **17 case studies from existing notes** and **14 attributed reference entries** from public write-ups of the [Terraria PwnBox](https://terraria.pwnbox-lab.com/) educational web CTF. The focus is on how trust boundaries fail across HTTP, application parsers, identity controls and backend services.
+**Challenge completion: 31/31 (author-reported).** This technical portfolio covers the full challenge through **17 case studies from existing notes** and **14 expanded, source-attributed analyses** of the [Terraria PwnBox](https://terraria.pwnbox-lab.com/) educational web CTF. The focus is on how trust boundaries fail across HTTP, application parsers, identity controls and backend services.
 
 [**Technical case studies**](terraria-pwnbox.md) · [**Complete challenge reference**](challenge-reference.md) · [**Python utility**](extract_nested_archives.py)
 
@@ -24,7 +24,7 @@ A technical portfolio covering **all 31 levels** through **17 case studies from 
 
 ## How to read the report
 
-Start with the [full coverage map](challenge-reference.md#full-coverage-map) for navigation and source discrepancies. The [case index](terraria-pwnbox.md#case-index) summarizes each selected level and its evidence limitations. Individual sections explain the observation, recorded outcome, likely mechanism, impact boundaries and remediation. Proposed regression criteria connect the lab lessons to secure engineering practices.
+Start with the [full coverage map](challenge-reference.md#full-coverage-map) for navigation and source discrepancies. The [case index](terraria-pwnbox.md#case-index) summarizes each selected level and its evidence limitations. Individual sections explain the observation, recorded outcome, likely mechanism, impact boundaries and remediation. The companion reference now gives each supplementary level its own observation, analysis and secure-behavior criteria. Proposed regression criteria connect the lab lessons to secure engineering practices.
 
 ## Local utility
 
@@ -36,7 +36,7 @@ python3 extract_nested_archives.py ./flag.zip --output-dir ./work
 
 ## Scope and provenance
 
-This is a retrospective CTF portfolio, not a production penetration test, a leaderboard claim, or a disclosure of real-world vulnerabilities. Results are based on the author's existing notes; the editorial review did not replay the challenge. Missing raw captures and unresolved reproduction details are identified in the report. Public write-ups are credited as independent comparison resources, not as the author's evidence.
+This is a retrospective CTF portfolio, not a production penetration test, a leaderboard claim, or a disclosure of real-world vulnerabilities. The author confirms completing all 31 levels. The documented details combine existing notes with attributed public research; the editorial review did not replay the challenge or independently verify completion. Missing raw captures and unresolved reproduction details are identified in the report. Public write-ups are credited as independent comparison resources, not as the author's evidence.
 
 **Tooling:** Burp Suite, browser DevTools, curl, Python, SQLite, Git.
 

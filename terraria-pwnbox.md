@@ -4,7 +4,7 @@
 
 ## Executive summary
 
-This write-up examines 17 selected levels from a 31-level web security challenge. The central theme is a failure to preserve trust boundaries: input changes meaning as it moves from HTTP into a parser, database, identity token, router, or downstream service. The objective is to explain the behavior and its security consequences, not to collect flags.
+This write-up examines 17 selected levels from a 31-level web security challenge. For all remaining levels, see the [complete challenge reference](challenge-reference.md), which clearly distinguishes published accounts from the original case notes. The central theme is a failure to preserve trust boundaries: input changes meaning as it moves from HTTP into a parser, database, identity token, router, or downstream service. The objective is to explain the behavior and its security consequences, not to collect flags.
 
 The strongest examples are the webhook validation discrepancy (L25), the token issuance flaw (L30), and the gateway-to-service parsing chain (L31). These illustrate why validating data at one layer is insufficient if another layer interprets it differently.
 
@@ -429,7 +429,7 @@ The detailed solve notes recorded success after adding this request header to th
 X-Original-URL: /6t1ZLIMnFg/give_me
 ```
 
-The server returned the next-level response even though direct access to the route was blocked. A second draft of the notes names `X-Rewrite-URL` instead, so the exact successful header should be rechecked against the challenge before this section is treated as a canonical, reproducible PoC.
+The notes describe a next-level response despite direct access being blocked. A second draft names `X-Rewrite-URL` instead. [Zyhomlay's published account, Level 26](https://medium.com/@Zyhomlay/terraria-ctf-challenge-write-up-ed00d029e18c) supports the latter variant. The original capture is still needed to establish which header was actually used in this portfolio's solve. Treat the example above as a disputed historical note rather than a verified reproduction.
 
 ### Root cause
 
@@ -514,7 +514,7 @@ curl -i -sS -X POST \
 
 The evidence was that the application itself issued a token containing the altered claim structure. This points to unsafe construction or interpretation of a JSON-like structure using raw input: the problem was upstream of JWT signing, not a successful cryptographic forgery of HS256.
 
-The exact behavior of duplicate keys and comment-like syntax depends on the implementation's parser. A robust report should show the observed token payload and successful response, rather than generalize that all JSON parsers accept this syntax.
+Published accounts also differ on the input required to alter the role. See [the discrepancy review](challenge-reference.md#discrepancies-and-evidence-review). Without the decoded token and original capture, unsafe claim construction remains a plausible explanation, not a proven source-level mechanism. The exact behavior of duplicate keys and comment-like syntax depends on the implementation's parser. A robust report should show the observed token payload and successful response, rather than generalize that all JSON parsers accept this syntax.
 
 ### Mitigation
 
@@ -629,7 +629,7 @@ Public write-ups were reviewed during the editorial revision to compare navigati
 - [JalalZadeh — Terraria Challenge solutions log](https://gist.github.com/jalallinux/10a7ee2864a441633f888b96b32acb20)
 - [DehatiSec — Terraria CTF Challenge Write-up](https://medium.com/@elyas786dehaty/terraria-ctf-challenge-write-up-dd9c112fc6d9)
 
-The comparison highlighted the value of per-level navigation and retained response screenshots. This revision adds a structured index and explicit evidence limitations; it does not import missing solves or third-party screenshots.
+The comparison highlighted the value of per-level navigation and retained response screenshots. The [companion reference](challenge-reference.md) covers the remaining 14 levels with explicit attribution and flags contradictions; no additional solves or third-party screenshots are claimed as personal evidence.
 
 ## References
 

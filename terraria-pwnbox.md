@@ -586,6 +586,29 @@ The most valuable part of this challenge was not the number of payloads. It was 
 4. **Errors are evidence, but should not be a production interface.** A useful tester records what an error proves and avoids claiming more than the evidence supports.
 5. **Automation should be scoped.** I used local automation for repetitive archive extraction; network checks should remain within the lab rules and be limited to the minimum needed to establish a hypothesis.
 
+## Cross-case analysis: where the trust boundary breaks
+
+The following synthesis is an analytical model of the documented behavior, not a reconstruction of the challenge's internal architecture.
+
+| Comparison | Shared failure | Distinguishing factor |
+| :-- | :-- | :-- |
+| L14 vs. L30 | The application accepts identity-related state influenced by the client | L14 concerns authenticity of state; L30 concerns correctness of claims before signing. |
+| L16 vs. L18 | User data acquires query semantics | SQL syntax and structured NoSQL values require different safeguards at the query boundary. |
+| L21 vs. L25 | An outbound request reaches an unintended destination | L25 adds a validation-to-use discrepancy; the earlier level concerns unrestricted fetching. |
+| L20 vs. L31 | Errors reveal internal state | L20 exposes a call chain; L31 combines information exposure with cross-service interpretation and authorization. |
+| L23 vs. L24 | Internal object state becomes client-controlled | One involves request-to-model binding; the other reconstructs object state through serialization. |
+| L26 vs. L31 | Two components disagree about the meaning of input | The affected representation is routing metadata in one case and structured service arguments in the other. |
+
+### Evidence priorities for the advanced cases
+
+For L25, the missing evidence is the original destination-validation and connection-time record, including timestamps. Without it, the timing mechanism remains a plausible interpretation of the reported outcome.
+
+For L30, retain the redacted decoded claims and the corresponding application response. A successful login alone would not distinguish unsafe claim issuance from a verifier-side error.
+
+For L31, retain the redacted gateway response and each distinct error category in the original sequence. These would help establish whether parsing disagreement, information disclosure and authorization failure are separate findings or parts of one chain. Internal source code would be needed to prove the precise downstream implementation.
+
+For L26, confirm the exact header from the original capture; do not present competing header names as interchangeable proof.
+
 ## Review priorities and regression criteria
 
 | Control | Expected secure behavior |

@@ -1,29 +1,45 @@
-# Terraria PwnBox — Web Security CTF Notes
+# Terraria PwnBox | Web & API Security Case Studies
 
-A selected, evidence-driven write-up of the **31-level Terraria web-security CTF** hosted by [Voorivex Academy's PwnBox](https://terraria.pwnbox-lab.com/).
+**Mohammad Amin Asadi** · Web & API Security Researcher
 
-The goal of this repository is not to list payloads without context. It documents how I formed hypotheses from browser behavior and HTTP responses, tested them within the challenge scope, and connected each observation to an underlying web-security weakness.
+A technical portfolio documenting **17 selected levels** of the 31-level [Terraria PwnBox](https://terraria.pwnbox-lab.com/) educational web CTF. The focus is on how trust boundaries fail across HTTP, application parsers, identity controls and backend services.
 
-> **Scope and ethics:** All testing described here belongs to an intentionally vulnerable CTF environment. Do not reuse these requests against systems you do not own or have explicit permission to test. The material contains spoilers. Check the platform's current rules before sharing or replaying a solution.
+[**Read the technical write-up →**](terraria-pwnbox.md) · [**View the Python utility →**](extract_nested_archives.py)
 
-## What this write-up demonstrates
+## Highlights
 
-- HTTP request/response analysis: status codes, `Location` headers, cookies, content types, and custom routing headers.
-- Injection classes: SQL injection, NoSQL operator injection, XXE, and PHP object deserialization.
-- Server-side request forgery (SSRF), including DNS-rebinding / validation-to-use discrepancies.
-- Authorization and data-binding issues: mass assignment, type confusion, and a hidden-record lookup.
-- API analysis: GraphQL field suggestions, duplicate JSON keys, and parameter pollution across a service boundary.
-- Practical workflow: hypothesis → minimal test → observable evidence → explanation → mitigation.
+| Case study | Core engineering lesson |
+| --- | --- |
+| [Level 25 — SSRF / TOCTOU](terraria-pwnbox.md#level-25--ssrf-allowlist-bypass-through-dns-rebinding) | Destination validation must match the connection actually made. |
+| [Level 30 — Token issuance](terraria-pwnbox.md#level-30--jwt-claim-manipulation-via-unsafe-json-construction) | A valid signature cannot repair unsafe claim construction. |
+| [Level 31 — API trust boundaries](terraria-pwnbox.md#level-31--duplicate-json-keys-and-downstream-parameter-pollution) | Consistent parsing and service-side authorization are essential. |
+| [Level 11 — Offline automation](terraria-pwnbox.md#level-11--automating-a-chain-of-nested-zip-archives) | Automate repetitive local processing with explicit input constraints. |
 
-## Start here
+## Coverage
 
-- **[Selected technical write-up](terraria-pwnbox.md)** — detailed analysis of the most instructive levels.
-- **[Nested-archive extraction helper](extract_nested_archives.py)** — a small local utility used for the archive-chain puzzle.
+- **Access control and identity:** client-side state, mass assignment, routing, token issuance.
+- **Input handling:** SQL/NoSQL injection, XXE, type confusion and deserialization.
+- **API and service security:** GraphQL, SSRF, parsing differentials and parameter pollution.
+- **Information exposure:** SQLite artifacts, Git history and verbose exceptions.
 
-## Tooling
+## How to read the report
 
-Burp Suite, browser DevTools, `curl`, Python 3, OpenSSL, `sqlite3`, Git, and `git-dumper`.
+The [case index](terraria-pwnbox.md#case-index) summarizes each selected level and its evidence limitations. Individual sections explain the observation, recorded outcome, likely mechanism, impact boundaries and remediation. Proposed regression criteria connect the lab lessons to secure engineering practices.
 
-## Important limitation
+## Local utility
 
-This is a **CTF write-up**, not a production penetration-test report or a real-world bug-bounty disclosure. Challenge behavior is not enough to assign a real-world severity score or claim a vulnerability in a third-party product.
+The repository includes a small Python 3 helper for traversing a chain of single-member ZIP archives. Run it only on trusted challenge artifacts, in a dedicated empty working directory.
+
+```bash
+python3 extract_nested_archives.py ./flag.zip --output-dir ./work
+```
+
+## Scope and provenance
+
+This is a retrospective CTF portfolio, not a production penetration test, a leaderboard claim, or a disclosure of real-world vulnerabilities. Results are based on the author's existing notes; the editorial review did not replay the challenge. Missing raw captures and unresolved reproduction details are identified in the report. Public write-ups are credited as independent comparison resources, not as the author's evidence.
+
+**Tooling:** Burp Suite, browser DevTools, curl, Python, SQLite, Git.
+
+**Reference framework:** [OWASP Web Security Testing Guide](https://wstg.owasp.org/).
+
+> Contains challenge spoilers. Test only systems you own or have explicit authorization to assess.

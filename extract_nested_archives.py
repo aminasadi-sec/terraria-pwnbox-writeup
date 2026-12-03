@@ -2,7 +2,7 @@
 """Safely walk a CTF-provided chain of single-file ZIP archives.
 
 Usage:
-    python3 scripts/extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work
+    python3 extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work
 
 The script reads one non-directory member per archive and writes the member's
 basename into the output directory. It does not extract arbitrary archive paths.

@@ -65,7 +65,7 @@ python3 extract_nested_archives.py ~/Downloads/flag.zip --output-dir ./work
 
 ### Why this is useful
 
-This is a small example of choosing automation for repetitive **offline** work rather than sending a large number of requests to the target. It also demonstrates a useful defensive habit: archive extraction code should not trust member paths from an archive. In this helper, members are read as data and written by basename only; it does not recursively extract arbitrary directory paths.
+This is a small example of choosing automation for repetitive **offline** work rather than sending a large number of requests to the target. It also demonstrates a useful defensive habit: archive extraction code should not trust member paths from an archive. The revised helper rejects unsafe names and special-file entries, streams extraction under configurable size limits, preserves the input, and refuses to overwrite existing outputs. The accompanying [regression tests](test_extract_nested_archives.py) were added during the assisted editorial revision, not during the original solve.
 
 ---
 
